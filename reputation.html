@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agai Actions · 09 · Reputation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #1c1917;
+  --bg-nav:    #232120;
+  --bg-card:   #262320;
+  --bg-card2:  #2d2a27;
+  --bg-inset:  #1a1816;
+  --gold:      #c9a96e;
+  --gold-lt:   #dfc08a;
+  --gold-pale: #eedcb8;
+  --gold-glow: rgba(201,169,110,0.10);
+  --gold-line: rgba(201,169,110,0.22);
+  --text:      #f0e8da;
+  --text-2:    #cdc0a8;
+  --text-3:    #8a7d6e;
+  --text-4:    #4a443c;
+  --green:     #7fba8a;
+  --green-bg:  rgba(127,186,138,0.10);
+  --red:       #c47a6e;
+  --red-bg:    rgba(196,122,110,0.10);
+  --div:       rgba(255,255,255,0.06);
+  --r:         3px;
+}
+
+html { scroll-behavior: smooth; }
+body { background:var(--bg); color:var(--text); font-family:'Montserrat',sans-serif; font-weight:300; font-size:13px; line-height:1.75; -webkit-font-smoothing:antialiased; min-height:100vh; }
+
+/* HEADER */
+.hdr { display:flex; align-items:center; justify-content:space-between; padding:15px 32px; border-bottom:1px solid var(--div); position:sticky; top:0; z-index:300; background:var(--bg); }
+.hdr-logo { font-size:10.5px; letter-spacing:.2em; color:var(--text-3); text-transform:uppercase; line-height:1.5; }
+.hdr-badge { font-size:10px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; border:1px solid var(--gold-line); padding:5px 14px; border-radius:var(--r); white-space:nowrap; }
+
+/* TABS */
+.nav-wrap { position:sticky; top:57px; z-index:200; background:var(--bg-nav); border-bottom:1px solid var(--div); overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.nav-wrap::-webkit-scrollbar { display:none; }
+.nav { display:flex; padding:0 24px; min-width:max-content; }
+.tab { background:none; border:none; font-family:'Montserrat',sans-serif; font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--text-3); padding:16px 20px; cursor:pointer; white-space:nowrap; position:relative; transition:color .2s; }
+.tab::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:1.5px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .25s cubic-bezier(.4,0,.2,1); }
+.tab.on { color:var(--gold); }
+.tab.on::after { transform:scaleX(1); }
+.tab:hover:not(.on) { color:var(--text-2); }
+
+/* HERO */
+.hero { padding:56px 32px 48px; border-bottom:1px solid var(--div); background:var(--bg); }
+.eyebrow { font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin-bottom:20px; }
+.hero-title { font-family:'Cormorant Garamond',serif; font-size:clamp(36px,7vw,56px); font-weight:300; line-height:1.1; color:var(--text); margin-bottom:20px; }
+.hero-title em { font-style:italic; color:var(--gold-lt); }
+.hero-desc { font-size:13px; color:var(--text-2); line-height:1.85; max-width:560px; }
+
+/* SECTIONS */
+.sec { display:none; padding:0 32px 72px; background:var(--bg); }
+.sec.on { display:block; animation:fadeUp .28s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);} }
+
+/* SEC HEADER */
+.sec-hd { padding:44px 0 28px; border-bottom:1px solid var(--div); margin-bottom:32px; }
+.sec-eye { font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:var(--text-4); margin-bottom:10px; }
+.sec-title { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; color:var(--text); line-height:1.15; }
+.sec-title em { font-style:italic; color:var(--gold-lt); }
+
+/* LIST CARD */
+.lc { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:26px 28px; margin-bottom:10px; }
+.lc .lbl { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-3); margin-bottom:16px; }
+.lc ul { list-style:none; }
+.lc li { display:flex; gap:14px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--div); color:var(--text-2); font-size:13px; }
+.lc li:last-child { border:none; }
+.lc li::before { content:'—'; color:var(--gold); flex-shrink:0; font-size:11px; }
+.lc li strong { color:var(--text); font-weight:500; }
+
+/* SOURCES */
+.sources { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+@media(max-width:600px){ .sources { grid-template-columns:1fr; } }
+.source { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:24px 20px; text-align:center; }
+.source.pri { border-color:var(--gold-line); }
+.source-icon { font-size:24px; margin-bottom:12px; opacity:.8; }
+.source-name { font-size:13px; color:var(--text); font-weight:400; margin-bottom:6px; }
+.source-desc { font-size:11.5px; color:var(--text-3); line-height:1.55; margin-bottom:10px; }
+.source-tag { font-size:9px; letter-spacing:.16em; text-transform:uppercase; padding:3px 9px; border-radius:2px; display:inline-block; }
+.source-tag.p1 { background:var(--gold-glow); color:var(--gold); border:1px solid var(--gold-line); }
+.source-tag.p2 { background:var(--green-bg); color:var(--green); border:1px solid rgba(127,186,138,.2); }
+
+/* TARGETS */
+.targets { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+@media(max-width:600px){ .targets { grid-template-columns:1fr; } }
+.target { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:22px 20px; text-align:center; }
+.target-num { font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:300; color:var(--gold-pale); line-height:1; margin-bottom:6px; }
+.target-lbl { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px; }
+.target-sub { font-size:11.5px; color:var(--text-2); }
+
+/* STEPS */
+.steps-card { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:26px 28px; margin-bottom:10px; }
+.steps-card .lbl { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-3); margin-bottom:18px; }
+.step { display:flex; gap:16px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--div); }
+.step:last-child { border:none; }
+.step-num { width:26px; height:26px; background:var(--gold-glow); border:1px solid var(--gold-line); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--gold); font-weight:600; flex-shrink:0; margin-top:1px; }
+.step-body strong { display:block; color:var(--text); font-weight:500; font-size:13px; margin-bottom:2px; }
+.step-body p { color:var(--text-2); font-size:12px; }
+
+/* SCRIPT CARDS */
+.sc-card { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); overflow:hidden; margin-bottom:10px; }
+.sc-hd { padding:16px 22px; background:var(--bg-card2); border-bottom:1px solid var(--div); display:flex; align-items:center; gap:12px; }
+.sc-icon { width:26px; height:26px; background:var(--gold-glow); border:1px solid var(--gold-line); border-radius:2px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.sc-title { font-size:13px; color:var(--text); }
+.sc-sub { font-size:11px; color:var(--text-3); margin-top:2px; }
+.sc-body { padding:18px 22px; }
+.sc-context { font-size:12px; color:var(--text-3); margin-bottom:12px; line-height:1.6; }
+.sc-line { background:var(--bg-inset); border:1px solid var(--div); border-left:2px solid var(--gold); border-radius:var(--r); padding:14px 18px; font-size:12.5px; color:var(--text-2); font-style:italic; line-height:1.75; margin-bottom:8px; }
+.sc-line:last-child { margin-bottom:0; }
+
+/* FOLLOW-UP TIMELINE */
+.timeline { margin-bottom:10px; }
+.tl-item { display:flex; gap:20px; align-items:stretch; margin-bottom:8px; }
+.tl-line { width:2px; background:linear-gradient(to bottom,var(--gold),rgba(201,169,110,.15)); flex-shrink:0; border-radius:2px; margin-top:8px; }
+.tl-body { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:20px 24px; flex:1; transition:border-color .2s; }
+.tl-body:hover { border-color:var(--gold-line); }
+.tl-tag { font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.tl-title { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; color:var(--text); line-height:1.2; margin-bottom:10px; }
+.tl-script { background:var(--bg-inset); border:1px solid var(--div); border-left:2px solid var(--gold); border-radius:var(--r); padding:12px 16px; font-size:12px; color:var(--text-2); font-style:italic; line-height:1.7; }
+
+/* 2-COL */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+@media(max-width:560px){ .two-col { grid-template-columns:1fr; } }
+.col-card { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:24px 26px; }
+.col-title { font-size:10px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:16px; }
+.col-title.green { color:var(--green); }
+.col-title.red { color:var(--red); }
+.col-card ul { list-style:none; }
+.col-card li { font-size:12.5px; color:var(--text-2); padding:6px 0; border-bottom:1px solid var(--div); display:flex; gap:12px; }
+.col-card li:last-child { border:none; }
+.col-card li::before { content:'·'; color:var(--gold); }
+
+/* FUNNEL */
+.funnel { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:28px; margin-bottom:10px; }
+.funnel .lbl { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--text-3); margin-bottom:20px; }
+.funnel-step { display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--div); }
+.funnel-step:last-child { border:none; }
+.funnel-n { width:24px; height:24px; background:var(--gold-glow); border:1px solid var(--gold-line); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--gold); font-weight:600; flex-shrink:0; }
+.funnel-text { font-size:13px; color:var(--text-2); }
+.funnel-arrow { color:var(--text-4); font-size:16px; margin-left:auto; }
+
+/* REVIEW RESPONSE */
+.rr-card { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); overflow:hidden; margin-bottom:10px; }
+.rr-hd { padding:14px 22px; background:var(--bg-card2); border-bottom:1px solid var(--div); display:flex; align-items:center; gap:10px; }
+.rr-stars { color:var(--gold); font-size:13px; letter-spacing:2px; }
+.rr-type { font-size:12px; color:var(--text); }
+.rr-body { padding:18px 22px; }
+.rr-example { font-size:12px; color:var(--text-3); font-style:italic; margin-bottom:12px; padding:10px 14px; background:var(--bg-inset); border-radius:var(--r); border-left:2px solid var(--text-4); }
+.rr-response { background:var(--bg-inset); border:1px solid var(--div); border-left:2px solid var(--gold); border-radius:var(--r); padding:14px 18px; font-size:12.5px; color:var(--text-2); font-style:italic; line-height:1.75; }
+
+/* KPI TABLE */
+.kpi-wrap { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:10px; }
+.kpi { width:100%; border-collapse:collapse; min-width:400px; }
+.kpi th { padding:11px 18px; text-align:left; font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--text-3); background:var(--bg-card2); border-bottom:1px solid var(--div); font-weight:500; }
+.kpi td { padding:10px 18px; font-size:12px; color:var(--text-2); border-bottom:1px solid var(--div); }
+.kpi td:first-child { color:var(--text); }
+.kpi tr:last-child td { border:none; }
+.kpi .warn td { background:var(--red-bg); }
+.kpi .good td { background:var(--green-bg); }
+
+/* REFERRAL */
+.ref-card { background:var(--bg-card); border:1px solid var(--gold-line); border-radius:var(--r); overflow:hidden; margin-bottom:10px; }
+.ref-top { padding:20px 26px; border-bottom:1px solid var(--div); text-align:center; }
+.ref-amount { font-family:'Cormorant Garamond',serif; font-size:52px; font-weight:300; color:var(--gold-pale); line-height:1; }
+.ref-lbl { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-top:6px; }
+.ref-body { padding:22px 26px; }
+.ref-row { display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--div); font-size:12.5px; }
+.ref-row:last-child { border:none; }
+.ref-k { color:var(--text-3); }
+.ref-v { color:var(--text-2); }
+
+/* POSITIONING */
+.pos-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+@media(max-width:520px){ .pos-grid { grid-template-columns:1fr; } }
+.pos-card { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:22px 24px; }
+.pos-title { font-size:10px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:14px; }
+.pos-title.yes { color:var(--green); }
+.pos-title.no { color:var(--red); }
+.pos-card ul { list-style:none; }
+.pos-card li { font-size:12.5px; color:var(--text-2); padding:6px 0; border-bottom:1px solid var(--div); display:flex; gap:12px; }
+.pos-card li:last-child { border:none; }
+.pos-card li::before { content:'·'; color:var(--gold); }
+
+/* CONTENT FORMATS */
+.fmt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+@media(max-width:640px){ .fmt-grid { grid-template-columns:repeat(2,1fr); } }
+.fmt { background:var(--bg-card); border:1px solid var(--div); border-radius:var(--r); padding:20px 16px; text-align:center; }
+.fmt-icon { font-size:20px; margin-bottom:10px; opacity:.75; }
+.fmt-name { font-size:12px; color:var(--text); font-weight:400; margin-bottom:6px; }
+.fmt-why { font-size:11px; color:var(--text-3); line-height:1.5; }
+
+/* RULE */
+.rule { background:var(--bg-card); border:1px solid var(--div); border-left:2px solid var(--gold); border-radius:var(--r); padding:24px 28px; margin-bottom:10px; }
+.rule p { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; color:var(--text); line-height:1.45; }
+.rule p em { font-style:italic; color:var(--gold-lt); }
+
+/* NOTE */
+.note { background:var(--bg-inset); border:1px solid var(--div); border-radius:var(--r); padding:16px 20px; margin-bottom:10px; }
+.note p { font-size:12px; color:var(--text-3); line-height:1.7; }
+.note p strong { color:var(--text-2); font-weight:500; }
+
+/* FINAL */
+.final { background:var(--bg-card); border:1px solid var(--gold-line); border-radius:var(--r); padding:48px 32px; text-align:center; margin-bottom:10px; }
+.final h2 { font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:300; color:var(--text); margin-bottom:16px; line-height:1.2; }
+.final h2 em { font-style:italic; color:var(--gold-lt); }
+.final p { color:var(--text-2); font-size:12.5px; max-width:440px; margin:0 auto 8px; }
+.final-tag { display:inline-block; margin-top:20px; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); border:1px solid var(--gold-line); padding:7px 18px; border-radius:var(--r); }
+
+/* UP */
+.up { position:fixed; bottom:24px; right:24px; width:36px; height:36px; background:var(--bg-card); border:1px solid var(--gold-line); border-radius:var(--r); color:var(--gold); font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .25s; z-index:400; }
+.up.vis { opacity:1; pointer-events:auto; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <span class="hdr-logo">Agai Actions · Brand Intelligence HQ</span>
+  <span class="hdr-badge">09 · Reputation</span>
+</header>
+
+<nav class="nav-wrap">
+  <div class="nav">
+    <button class="tab on"  data-t="strategy">Стратегия</button>
+    <button class="tab"     data-t="position">Позиционирование</button>
+    <button class="tab"     data-t="sources">Источники</button>
+    <button class="tab"     data-t="reviews">Система отзывов</button>
+    <button class="tab"     data-t="followup">Follow-Up</button>
+    <button class="tab"     data-t="responses">Ответы на отзывы</button>
+    <button class="tab"     data-t="negative">Негатив</button>
+    <button class="tab"     data-t="content">Контент</button>
+    <button class="tab"     data-t="funnel">Воронка доверия</button>
+    <button class="tab"     data-t="referral">Рефералы</button>
+    <button class="tab"     data-t="kpi">KPI</button>
+    <button class="tab"     data-t="plan">План действий</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="eyebrow">Блок 09 · Репутация и система доверия</div>
+  <h1 class="hero-title">Reputation — <em>Управляемая система</em></h1>
+  <p class="hero-desc">Agai Actions не ждёт репутацию — Agai Actions её создаёт. Отзывы, контент, рекомендации и follow-up — управляемая система, а не случайный результат.</p>
+</div>
+
+<!-- ══ СТРАТЕГИЯ ══ -->
+<section class="sec on" id="s-strategy">
+  <div class="sec-hd">
+    <div class="sec-eye">01 · Стратегия репутации</div>
+    <h2 class="sec-title">Репутация — это <em>бизнес-актив</em></h2>
+  </div>
+
+  <div class="lc">
+    <div class="lbl">Репутация используется для</div>
+    <ul>
+      <li>Увеличения доверия — клиент выбирает нас без долгих раздумий</li>
+      <li>Повышения среднего чека — доверие снимает ценовые возражения</li>
+      <li>Ускорения закрытия сделок — отзывы закрывают вопрос «а кто они вообще»</li>
+      <li>Выхода в премиум сегмент — сильная репутация = право на высокую цену</li>
+    </ul>
+  </div>
+
+  <div class="lc">
+    <div class="lbl">Текущая ситуация — стартовая точка</div>
+    <ul>
+      <li>Google Business Profile — <strong>не создан</strong></li>
+      <li>Отзывы в Google — <strong>отсутствуют</strong></li>
+      <li>Yelp — слабый профиль</li>
+      <li>Follow-up после проектов — <strong>не делается</strong></li>
+      <li>Система запроса отзывов — <strong>отсутствует</strong></li>
+    </ul>
+  </div>
+
+  <div class="rule"><p>Репутация — это <em>управляемая система,</em> а не случайный результат</p></div>
+</section>
+
+<!-- ══ ПОЗИЦИОНИРОВАНИЕ ══ -->
+<section class="sec" id="s-position">
+  <div class="sec-hd">
+    <div class="sec-eye">02 · Позиционирование</div>
+    <h2 class="sec-title">Кем мы <em>выглядим</em></h2>
+  </div>
+
+  <div class="pos-grid">
+    <div class="pos-card">
+      <div class="pos-title yes">Мы — это</div>
+      <ul>
+        <li>Премиум сервис в нише обоев</li>
+        <li>Эксперт которому доверяют сложные проекты</li>
+        <li>Компания с договором, страховкой и гарантией</li>
+        <li>Специализация — только обои, ничего лишнего</li>
+      </ul>
+    </div>
+    <div class="pos-card">
+      <div class="pos-title no">Мы — не это</div>
+      <ul>
+        <li>Дешёвый подрядчик «за любые деньги»</li>
+        <li>Массовый безликий сервис</li>
+        <li>Случайный мастер из Instagram</li>
+        <li>General contractor который делает всё подряд</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-hd">
+      <div class="sc-icon">🎯</div>
+      <div><div class="sc-title">Цель позиционирования</div><div class="sc-sub">Что должен думать клиент</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-line">"I'd rather pay more and do it with them."</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <p><strong>Доказательства сильнее заявлений.</strong> Не «лучше нас никого нет» — а узкая специализация, страховка, договор, понятный процесс, сильные кейсы и реальные отзывы.</p>
+  </div>
+</section>
+
+<!-- ══ ИСТОЧНИКИ ══ -->
+<section class="sec" id="s-sources">
+  <div class="sec-hd">
+    <div class="sec-eye">03 · Источники репутации</div>
+    <h2 class="sec-title">Три <em>канала</em> — одна система</h2>
+  </div>
+
+  <div class="sources">
+    <div class="source pri">
+      <div class="source-icon">⭐</div>
+      <div class="source-name">Google Reviews</div>
+      <div class="source-desc">Горячий локальный спрос. Клиент который ищет «wallpaper installation LA» — видит отзывы первым. Без них профиль не работает.</div>
+      <span class="source-tag p1">Приоритет #1</span>
+    </div>
+    <div class="source pri">
+      <div class="source-icon">📸</div>
+      <div class="source-name">Instagram / TikTok</div>
+      <div class="source-desc">Главный визуальный канал. Контент показывает экспертность, процесс и результат. Клиент изучает перед тем как написать.</div>
+      <span class="source-tag p1">Приоритет #1</span>
+    </div>
+    <div class="source">
+      <div class="source-icon">🤝</div>
+      <div class="source-name">Word of Mouth</div>
+      <div class="source-desc">Лучшие клиенты приходят через рекомендации. Тёплый лид с нулевым CAC. Каждый довольный клиент — потенциальный источник.</div>
+      <span class="source-tag p2">Реферальная программа</span>
+    </div>
+  </div>
+
+  <div class="rule"><p>Репутация = комбинация трёх каналов, <em>а не один инструмент</em></p></div>
+</section>
+
+<!-- ══ СИСТЕМА ОТЗЫВОВ ══ -->
+<section class="sec" id="s-reviews">
+  <div class="sec-hd">
+    <div class="sec-eye">04 · Система отзывов</div>
+    <h2 class="sec-title">Отзыв просится <em>сразу — не потом</em></h2>
+  </div>
+
+  <div class="targets">
+    <div class="target">
+      <div class="target-num">20+</div>
+      <div class="target-lbl">За 30–45 дней</div>
+      <div class="target-sub">Первый этап</div>
+    </div>
+    <div class="target">
+      <div class="target-num">50+</div>
+      <div class="target-lbl">За 90 дней</div>
+      <div class="target-sub">Стабильный поток</div>
+    </div>
+    <div class="target">
+      <div class="target-num">4.9★</div>
+      <div class="target-lbl">Целевой рейтинг</div>
+      <div class="target-sub">Google + Yelp</div>
+    </div>
+  </div>
+
+  <div class="steps-card">
+    <div class="lbl">Процесс после каждого проекта · обязательный</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>Завершение работы</strong><p>Бригада убирает, стены чистые, результат готов к показу.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>Демонстрация результата</strong><p>Менеджер или установщик показывает клиенту финальный результат. Обходим всё вместе.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>Поймать эмоциональный момент</strong><p>Клиент доволен — это лучший момент. Именно сейчас — не через день.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>Запросить отзыв устно</strong><p>Простая фраза. Без давления. Сразу отправить ссылку в SMS или WhatsApp.</p></div>
+    </div>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-hd">
+      <div class="sc-icon">💬</div>
+      <div><div class="sc-title">Скрипт запроса отзыва</div><div class="sc-sub">Произносится на месте — сразу после финала</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-line">"Hey, if you liked the result — it would really help us if you could leave a quick review. It means a lot for our business. I'll send you the link right now — takes 30 seconds."</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <p><strong>Не просить — значит не получать.</strong> 70% довольных клиентов готовы оставить отзыв если их попросить. Без просьбы — оставляют единицы.</p>
+  </div>
+</section>
+
+<!-- ══ FOLLOW-UP ══ -->
+<section class="sec" id="s-followup">
+  <div class="sec-hd">
+    <div class="sec-eye">05 · Follow-Up система</div>
+    <h2 class="sec-title">Три касания — <em>структурированный процесс</em></h2>
+  </div>
+
+  <div class="sc-card" style="margin-bottom:20px;">
+    <div class="sc-hd">
+      <div class="sc-icon">📱</div>
+      <div><div class="sc-title">Скрипт · Написать всем прошлым клиентам</div><div class="sc-sub">Запускаем один раз — сразу после создания Google Profile</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-context">Отправляем каждому кто работал с нами — в SMS, WhatsApp или Instagram DM</div>
+      <div class="sc-line">"Hey [Name]! Hope everything is going great. We just set up our Google Business page and would love if you could leave us a quick review — it really helps us grow. Here's the link: [ссылка] Takes about 30 seconds. Thank you so much! 🙏"</div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">Сразу после проекта</div>
+        <div class="tl-title">Запрос отзыва + ссылка</div>
+        <div class="tl-script">"Hey [Name]! Thank you so much — it was a pleasure working on your space 🙌 If you loved the result, a quick Google review means the world to us: [ссылка]"</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">+24 часа · если нет отзыва</div>
+        <div class="tl-title">Мягкое напоминание</div>
+        <div class="tl-script">"Hey [Name]! Just a gentle reminder — if you have a spare moment, leaving us a Google review would really help. Here's the direct link: [ссылка] 🙏"</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">+3 дня · финальное касание</div>
+        <div class="tl-title">Последний follow-up</div>
+        <div class="tl-script">"Hey [Name]! Last message from my end — don't want to spam you 😊 If you ever feel like leaving a review, here's the link: [ссылка]. And if you know anyone looking for wallpaper work — we'd love the referral!"</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">+30 дней · реактивация</div>
+        <div class="tl-title">Реактивация + реферал</div>
+        <div class="tl-script">"Hey [Name]! Hope you're still loving the wallpaper 😊 We just finished a few more projects in [район] — they turned out amazing. If you have friends or family thinking about updating their space, we'd love to help — and there's a $100 referral for you if they book with us!"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule"><p>Follow-up — это <em>система, а не инициатива</em>. Работает только если делается каждый раз.</p></div>
+</section>
+
+<!-- ══ ОТВЕТЫ НА ОТЗЫВЫ ══ -->
+<section class="sec" id="s-responses">
+  <div class="sec-hd">
+    <div class="sec-eye">06 · Ответы на отзывы</div>
+    <h2 class="sec-title">Каждый отзыв — <em>ответ в течение 24 часов</em></h2>
+  </div>
+
+  <div class="note" style="margin-bottom:20px;">
+    <p><strong>Правило:</strong> отвечаем на каждый отзыв — позитивный и негативный. Персонально, не шаблонно. Ответ видят не только тот кто написал — его видят все будущие клиенты.</p>
+  </div>
+
+  <div class="rr-card">
+    <div class="rr-hd"><span class="rr-stars">★★★★★</span><span class="rr-type">Позитивный · общий отзыв</span></div>
+    <div class="rr-body">
+      <div class="rr-example">"Amazing job! The team was professional, fast, and the result looks incredible. Will definitely use again."</div>
+      <div class="rr-response">"Thank you so much [Name]! It was truly a pleasure working on your space — your walls turned out beautifully 🙏 We're so glad you're happy with the result. Looking forward to working with you again whenever you're ready for the next project!"</div>
+    </div>
+  </div>
+
+  <div class="rr-card">
+    <div class="rr-hd"><span class="rr-stars">★★★★★</span><span class="rr-type">Позитивный · упоминает конкретную деталь</span></div>
+    <div class="rr-body">
+      <div class="rr-example">"They helped me pick the perfect wallpaper and the installation was flawless. The pattern matching was perfect."</div>
+      <div class="rr-response">"That means a lot to hear — pattern matching is one of those details that makes or breaks the final look, and our team takes it seriously on every single project. Thank you for trusting us with your space, [Name]! If you ever have friends looking for wallpaper work — we'd love the referral 🙌"</div>
+    </div>
+  </div>
+
+  <div class="rr-card">
+    <div class="rr-hd"><span class="rr-stars" style="color:var(--red);">★★★☆☆</span><span class="rr-type">Нейтральный · была небольшая проблема</span></div>
+    <div class="rr-body">
+      <div class="rr-example">"Good work overall but there was a small bubble in one corner that they had to come back to fix."</div>
+      <div class="rr-response">"Thank you for your honest feedback, [Name]. You're right — we came back to address that and we're glad we could make it right. That's exactly why we stand behind our 1-year guarantee. Every project deserves a perfect finish and we take that seriously. We appreciate you giving us the chance to fix it — and we hope the final result met your expectations!"</div>
+    </div>
+  </div>
+
+  <div class="rr-card">
+    <div class="rr-hd"><span class="rr-stars" style="color:var(--red);">★★☆☆☆</span><span class="rr-type">Негативный · реальная проблема</span></div>
+    <div class="rr-body">
+      <div class="rr-example">"The team was late and communication was poor. The result was okay but the experience wasn't great."</div>
+      <div class="rr-response">"Thank you for taking the time to share this, [Name] — and I sincerely apologize for the experience. Being on time and communicating clearly are things we hold ourselves to, and we fell short here. I'd really like to make this right — please reach out to me directly at [контакт] so we can talk through it. This kind of feedback helps us improve and we take it seriously."</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-title green">Правила ответа</div>
+      <ul>
+        <li>Всегда персонально — упоминать детали из отзыва</li>
+        <li>Благодарить — даже за негатив</li>
+        <li>Ответ в течение 24 часов максимум</li>
+        <li>На негатив — предлагать решить лично</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <div class="col-title red">Запрещено</div>
+      <ul>
+        <li>Игнорировать отзыв — даже плохой</li>
+        <li>Спорить или защищаться публично</li>
+        <li>Копировать одинаковый ответ всем</li>
+        <li>Отвечать эмоционально на негатив</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ НЕГАТИВ ══ -->
+<section class="sec" id="s-negative">
+  <div class="sec-hd">
+    <div class="sec-eye">07 · Управление негативом</div>
+    <h2 class="sec-title">Плохой отзыв — это <em>возможность</em></h2>
+  </div>
+
+  <div class="steps-card">
+    <div class="lbl">Алгоритм при проблеме · 4 шага</div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><strong>Признать</strong><p>Не спорить. Не защищаться. «Вы правы, это наша ответственность.»</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><strong>Решить</strong><p>Предложить конкретное решение — переделка, визит, компенсация. Не слова — действие.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><strong>Закрыть</strong><p>Убедиться что клиент доволен результатом. Спросить напрямую: «Всё ли в порядке сейчас?»</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><strong>Сохранить отношения</strong><p>Довольный клиент после решения проблемы часто обновляет отзыв и становится лояльнее чем тот у кого проблем не было.</p></div>
+    </div>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-hd">
+      <div class="sc-icon">📞</div>
+      <div><div class="sc-title">Скрипт звонка при негативном отзыве</div><div class="sc-sub">Звоним лично — не переписываемся</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-line">"Hey [Name], this is Aram from Agai Actions. I saw your review and I wanted to call you personally — I'm really sorry about your experience. Can you tell me more about what happened? I want to make sure we fix this properly."</div>
+    </div>
+  </div>
+
+  <div class="rule"><p>Плохой отзыв — это <em>возможность показать уровень сервиса</em> публично</p></div>
+</section>
+
+<!-- ══ КОНТЕНТ ══ -->
+<section class="sec" id="s-content">
+  <div class="sec-hd">
+    <div class="sec-eye">08 · Контент как репутация</div>
+    <h2 class="sec-title">Не просто красиво — <em>полезно и честно</em></h2>
+  </div>
+
+  <div class="lc" style="margin-bottom:20px;">
+    <div class="lbl">Цели контента</div>
+    <ul>
+      <li>Показать <strong>экспертность</strong> — мы знаем то что другие не знают</li>
+      <li>Показать <strong>процесс</strong> — клиент видит как это делается правильно</li>
+      <li>Показать <strong>честность</strong> — говорим о рисках, ошибках, нюансах</li>
+      <li>Показать <strong>уровень</strong> — результаты которые вызывают «вау»</li>
+    </ul>
+  </div>
+
+  <div class="fmt-grid">
+    <div class="fmt">
+      <div class="fmt-icon">🔄</div>
+      <div class="fmt-name">До / После</div>
+      <div class="fmt-why">Самый сильный формат. Трансформация продаёт лучше любого текста.</div>
+    </div>
+    <div class="fmt">
+      <div class="fmt-icon">🎬</div>
+      <div class="fmt-name">Процесс</div>
+      <div class="fmt-why">Показывает экспертность. «Посмотри как мы это делаем» вызывает доверие.</div>
+    </div>
+    <div class="fmt">
+      <div class="fmt-icon">⚠️</div>
+      <div class="fmt-name">Ошибки клиентов</div>
+      <div class="fmt-why">Высокое вовлечение. Люди узнают себя и понимают зачем нужен профессионал.</div>
+    </div>
+    <div class="fmt">
+      <div class="fmt-icon">🔍</div>
+      <div class="fmt-name">Разборы</div>
+      <div class="fmt-why">«Почему эти обои — неправильный выбор для этой комнаты». Строит авторитет.</div>
+    </div>
+    <div class="fmt">
+      <div class="fmt-icon">🔥</div>
+      <div class="fmt-name">Провокационные темы</div>
+      <div class="fmt-why">Спорные утверждения дают охват. Люди делятся и обсуждают.</div>
+    </div>
+    <div class="fmt">
+      <div class="fmt-icon">📐</div>
+      <div class="fmt-name">Детали и нюансы</div>
+      <div class="fmt-why">«Вот почему pattern matching важен». Экспертность через детали.</div>
+    </div>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-hd">
+      <div class="sc-icon">💡</div>
+      <div><div class="sc-title">Готовые темы для контента</div><div class="sc-sub">Высокое вовлечение — проверенные форматы</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-line">"Why your wallpaper looks cheap — and it has nothing to do with the brand"</div>
+      <div class="sc-line">"3 mistakes contractors don't tell you before they start"</div>
+      <div class="sc-line">"What a $5,000 wallpaper job actually looks like vs a $1,500 one"</div>
+      <div class="sc-line">"Why we turned down this project — and what that means for you"</div>
+      <div class="sc-line">"The wall condition no one checks before installing — and why it matters"</div>
+    </div>
+  </div>
+
+  <div class="rule"><p>Задача контента — <em>вызывать доверие через правду,</em> а не через рекламу</p></div>
+</section>
+
+<!-- ══ ВОРОНКА ДОВЕРИЯ ══ -->
+<section class="sec" id="s-funnel">
+  <div class="sec-hd">
+    <div class="sec-eye">09 · Система доверия</div>
+    <h2 class="sec-title">Путь клиента — <em>воронка доверия</em></h2>
+  </div>
+
+  <div class="funnel">
+    <div class="lbl">Как клиент приходит к решению написать нам</div>
+    <div class="funnel-step">
+      <div class="funnel-n">1</div>
+      <div class="funnel-text">Увидел контент в Instagram или TikTok</div>
+      <div class="funnel-arrow">↓</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-n">2</div>
+      <div class="funnel-text">Понял экспертность — посмотрел несколько постов, остался</div>
+      <div class="funnel-arrow">↓</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-n">3</div>
+      <div class="funnel-text">Нашёл в Google — увидел 50+ отзывов с рейтингом 4.9★</div>
+      <div class="funnel-arrow">↓</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-n">4</div>
+      <div class="funnel-text">Увидел реальные проекты — before/after из реальных домов в LA</div>
+      <div class="funnel-arrow">↓</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-n">5</div>
+      <div class="funnel-text">Написал в DM — вопрос о цене или записи</div>
+    </div>
+  </div>
+
+  <div class="note">
+    <p>Каждый элемент системы работает на этот путь. <strong>Контент → отзывы → портфолио → DM.</strong> Убери один элемент — воронка даёт трещину. Все три должны работать одновременно.</p>
+  </div>
+
+  <div class="lc">
+    <div class="lbl">Обязательные элементы клиентского опыта</div>
+    <ul>
+      <li><strong>Быстрый ответ</strong> — в течение 15 минут в рабочее время</li>
+      <li><strong>Понятное объяснение</strong> — клиент понимает что будет происходить</li>
+      <li><strong>Честность</strong> — говорим о рисках и нюансах до, не после</li>
+      <li><strong>Аккуратная работа</strong> — после нас чище чем до нас</li>
+      <li><strong>Follow-up</strong> — касаемся клиента после проекта</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ РЕФЕРАЛЫ ══ -->
+<section class="sec" id="s-referral">
+  <div class="sec-hd">
+    <div class="sec-eye">10 · Реферальная программа</div>
+    <h2 class="sec-title">Лучшие клиенты — <em>через рекомендации</em></h2>
+  </div>
+
+  <div class="ref-card">
+    <div class="ref-top">
+      <div class="ref-amount">$100</div>
+      <div class="ref-lbl">За каждого приведённого клиента</div>
+    </div>
+    <div class="ref-body">
+      <div class="ref-row"><span class="ref-k">Условие выплаты</span><span class="ref-v">Новый клиент подписал договор и внёс депозит</span></div>
+      <div class="ref-row"><span class="ref-k">Когда сообщать клиенту</span><span class="ref-v">После завершения проекта — в follow-up</span></div>
+      <div class="ref-row"><span class="ref-k">Процесс</span><span class="ref-v">Клиент передаёт контакт → менеджер фиксирует в CRM</span></div>
+      <div class="ref-row"><span class="ref-k">Напоминание</span><span class="ref-v">В follow-up через 30 дней после проекта</span></div>
+    </div>
+  </div>
+
+  <div class="sc-card">
+    <div class="sc-hd">
+      <div class="sc-icon">🎁</div>
+      <div><div class="sc-title">Как сообщать о реферальной программе</div><div class="sc-sub">После завершения проекта — в финальном сообщении</div></div>
+    </div>
+    <div class="sc-body">
+      <div class="sc-line">"By the way — if you know anyone who's been thinking about wallpaper for their home, we have a referral program. We'll pay you $100 for every client you send our way who books with us. Just have them mention your name when they reach out 🙏"</div>
+    </div>
+  </div>
+
+  <div class="lc">
+    <div class="lbl">Как запустить систему</div>
+    <ul>
+      <li>Добавить поле «Referral Source» в CRM для каждого лида</li>
+      <li>Сообщать условия в финальном follow-up после каждого проекта</li>
+      <li>Напоминать о программе через 30 дней</li>
+      <li>Отслеживать каждый реферал как отдельный канал в аналитике</li>
+    </ul>
+  </div>
+
+  <div class="rule"><p>Реферал — это <em>тёплый лид с нулевым CAC</em> от клиента который уже доверяет нам</p></div>
+</section>
+
+<!-- ══ KPI ══ -->
+<section class="sec" id="s-kpi">
+  <div class="sec-hd">
+    <div class="sec-eye">11 · Контроль репутации</div>
+    <h2 class="sec-title">Без контроля <em>нет роста</em></h2>
+  </div>
+
+  <div class="note" style="margin-bottom:16px;">
+    <p>Проверяется <strong>еженедельно</strong> — каждый понедельник. Занимает 10 минут. Без этого система не работает.</p>
+  </div>
+
+  <div class="kpi-wrap">
+    <table class="kpi">
+      <thead>
+        <tr><th>Метрика</th><th>Цель</th><th>Тревожный сигнал</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Новых отзывов за неделю</td><td>2–5+</td><td>0 две недели подряд</td></tr>
+        <tr><td>Средний рейтинг Google</td><td>4.9★</td><td>Ниже 4.7★</td></tr>
+        <tr><td>Время ответа на отзыв</td><td>До 24 часов</td><td>Нет ответа 3+ дня</td></tr>
+        <tr><td>Follow-up выполнен</td><td>100% проектов</td><td>Пропуск любого</td></tr>
+        <tr><td>Рефералов за месяц</td><td>2+</td><td>0 за 2 месяца</td></tr>
+        <tr><td>Реакция на негативный отзыв</td><td>В тот же день</td><td>Без ответа 24ч+</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-title green">Хорошие признаки</div>
+      <ul>
+        <li>Клиенты сами упоминают отзывы при звонке</li>
+        <li>Лиды приходят с «видел ваши отзывы»</li>
+        <li>Рефералы без напоминания</li>
+        <li>Повторные клиенты</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <div class="col-title red">Тревожные признаки</div>
+      <ul>
+        <li>Нет новых отзывов 2+ недели</li>
+        <li>Негатив без ответа</li>
+        <li>Follow-up не делается системно</li>
+        <li>Рефералов нет 2+ месяца</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ПЛАН ДЕЙСТВИЙ ══ -->
+<section class="sec" id="s-plan">
+  <div class="sec-hd">
+    <div class="sec-eye">12 · План действий</div>
+    <h2 class="sec-title">Что сделать <em>и когда</em></h2>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">Срочно · эта неделя</div>
+        <div class="tl-title">Создать фундамент</div>
+        <ul style="list-style:none;margin-top:10px;">
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Создать Google Business Profile — заполнить полностью</li>
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Написать всем прошлым клиентам с просьбой оставить отзыв</li>
+          <li style="display:flex;gap:12px;padding:5px 0;font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Внедрить скрипт запроса отзыва после каждого проекта</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">В течение 30 дней</div>
+        <div class="tl-title">20+ отзывов и система</div>
+        <ul style="list-style:none;margin-top:10px;">
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Собрать минимум 20 отзывов в Google</li>
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Выстроить follow-up систему — работает на каждом проекте</li>
+          <li style="display:flex;gap:12px;padding:5px 0;font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Запустить реферальную программу — $100 за клиента</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-line"></div>
+      <div class="tl-body">
+        <div class="tl-tag">В течение 90 дней</div>
+        <div class="tl-title">50+ отзывов · стабильный поток</div>
+        <ul style="list-style:none;margin-top:10px;">
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> 50+ отзывов Google с рейтингом 4.9★</li>
+          <li style="display:flex;gap:12px;padding:5px 0;border-bottom:1px solid var(--div);font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Усилить Yelp — активные ответы и обновление профиля</li>
+          <li style="display:flex;gap:12px;padding:5px 0;font-size:12px;color:var(--text-2);"><span style="color:var(--gold);">—</span> Система еженедельного контроля KPI репутации</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="final">
+    <h2>Agai Actions <em>не ждёт репутацию</em></h2>
+    <p>Agai Actions её создаёт.</p>
+    <p>Доверие — это система, а не случайность.</p>
+    <div class="final-tag">Google · Reviews · Referrals · Content</div>
+  </div>
+</section>
+
+<button class="up" id="up">↑</button>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+      btn.classList.add('on');
+      document.getElementById('s-' + btn.dataset.t).classList.add('on');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  const upBtn = document.getElementById('up');
+  window.addEventListener('scroll', () => upBtn.classList.toggle('vis', scrollY > 260));
+  upBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
